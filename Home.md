@@ -29,22 +29,50 @@ The ```@Expression``` constraint should be used in scenarios where either multip
 For example, it is a common requirement for users to provide a password confirmation when creating a new system account or when changing passwords. Using the ```@Expression``` annotation, a simple check for equality can be performed and, if ```false``` is the result, the 'newPasswordConfirmation' field will be identified as the offending value.
 
 ```java
-@Expression(value   = "self.newPassword eq self.newPasswordConfirmation", 
+@Expression(value   = "self.newPassword eq self.newPasswordConfirmation",
+            /* Check the constraint only if a value is provided. */
+            when    = "self.newPasswordConfirmation ne null",
             node    = "newPasswordConfirmation",
             message = "Password confirmation must match new password")
 class PasswordBean {
-    @NotNull
-    private String newPassword;
-    @NotNull
-    private String newPasswordConfirmation;
+  @NotNull
+  private String newPassword;
+  @NotNull
+  private String newPasswordConfirmation;
 
-    public String getNewPassword() {
-        return newPassword;
-    }
+  public String getNewPassword() {
+    return newPassword;
+  }
 
-    public String getNewPasswordConfirmation() {
-        return newPasswordConfirmation;
-    }
-    ...
+  public String getNewPasswordConfirmation() {
+    return newPasswordConfirmation;
+  }
+  ...
+}
+```
+
+### 3) JdbcStatement Constraint
+The ```@JdbcStatement``` constraint can be used when it is necessary to check a value or condition using SQL and a database. As with ```@Expression```, this annotation supports Java EL expressions in parameter values. The parameters given (optional) are bound to parameter markers in the SQL given in the ```value``` attribute in the order in which they are specified. If no ```dataSourceLookup``` value is given, the default data source will be retrieved, i.e., ```java:comp/DefaultDataSource```.
+The constraint will fail if the query returns no results.
+
+```java
+@JdbcStatement(value = "SELECT 1 FROM POSTAL_CODES WHERE CODE = ?",
+               /* Check the constraint only if a value is provided. */
+               when = "self.postalCode ne null",
+               dataSourceLookup = "java:comp/env/jdbc/myDataSource",
+               parameters = { "self.postalCode" },
+               node = "postalCode",
+               message = "Invalid postal code")
+public class AddressBean {
+  String address;
+  String city;
+  String state;
+  @NotNull
+  String postalCode;
+
+  public String getPostalCode() {
+    return field1;
+  }
+  ...
 }
 ```
