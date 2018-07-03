@@ -71,7 +71,7 @@ public class AddressBean {
   String postalCode;
 
   public String getPostalCode() {
-    return field1;
+    return postalCode;
   }
   ...
 }
